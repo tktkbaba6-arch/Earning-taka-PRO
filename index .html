@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Earning taka PRO</title>
+    <script src='//libtl.com/sdk.js' data-zone='10516317' data-sdk='show_10516317'></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@500;800&family=Rajdhani:wght@600;700&family=Hind+Siliguri:wght@400;700&display=swap');
+        body { font-family: 'Hind Siliguri', sans-serif; background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%); color: #f8fafc; min-height: 100vh; user-select: none; }
+        .font-gold { font-family: 'Orbitron', sans-serif; }
+        .premium-card { background: rgba(255, 255, 255, 0.07); backdrop-filter: blur(15px); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 24px; box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
+        .btn-gold { background: linear-gradient(90deg, #ff00cc, #3333ff) !important; color: #fff !important; font-weight: 800; transition: 0.4s ease; box-shadow: 0 4px 15px rgba(255, 0, 204, 0.4); }
+        .btn-gold:disabled { opacity: 0.15; filter: grayscale(1); }
+        .tab-content { display: none; }
+        .tab-active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .active-nav { color: #00f2fe; filter: drop-shadow(0 0 8px #00f2fe); }
+        #scratch-canvas { position: absolute; top: 0; left: 0; cursor: crosshair; touch-action: none; border-radius: 10px; }
+    </style>
+</head>
+<body class="pb-28">
+
+    <header class="p-6 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <div class="w-12 h-12 bg-gradient-to-tr from-fuchsia-600 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg shadow-purple-500/50">
+                <i class="fas fa-gem text-white text-xl"></i>
+            </div>
+            <h1 class="text-xl font-gold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-fuchsia-500 font-bold uppercase tracking-tighter">
+                Earning<span class="text-white"> taka PRO</span>
+            </h1>
+        </div>
+    </header>
+
+    <section class="px-6 mb-6">
+        <div class="premium-card p-8 text-center relative overflow-hidden border-b-2 border-cyan-500/50">
+            <p class="text-[10px] text-cyan-300 uppercase tracking-[3px] mb-2 font-bold">Main Portfolio</p>
+            <div class="flex justify-center items-center gap-2">
+                <span id="balance-val" class="text-5xl font-gold font-bold text-white tracking-tighter drop-shadow-[0_0_10px_rgba(0,242,254,0.5)]">0</span>
+                <span class="text-fuchsia-400 font-bold">MC</span>
+            </div>
+            <div class="mt-6 h-2 w-full bg-black/40 rounded-full overflow-hidden">
+                <div id="prog-bar" class="h-full bg-gradient-to-r from-cyan-400 to-fuchsia-500 rounded-full transition-all duration-1000" style="width: 40%"></div>
+            </div>
+        </div>
+    </section>
+
+    <main id="home-tab" class="tab-content tab-active px-6 space-y-4">
+        <div class="premium-card p-4 border-l-4 border-fuchsia-500 bg-fuchsia-500/10">
+            <p id="admin-notice" class="text-sm font-medium text-blue-100">নোটিশ লোড হচ্ছে...</p>
+        </div>
+
+        <button onclick="claimDailyBonus()" class="premium-card w-full p-5 flex justify-between items-center bg-gradient-to-r from-blue-600/20 to-purple-600/20">
+            <div class="flex items-center gap-3"><i class="fas fa-star text-yellow-400 text-xl animate-pulse"></i><span class="text-sm font-bold">Daily Reward</span></div>
+            <span class="text-xs bg-fuchsia-600 text-white px-3 py-1.5 rounded-full font-bold shadow-lg">50 MC</span>
+        </button>
+
+        <div class="grid grid-cols-2 gap-4">
+            <button onclick="handleTask('video')" class="premium-card p-6 flex flex-col items-center gap-3 active:scale-95 transition bg-cyan-500/5 border-cyan-500/20">
+                <i class="fas fa-play-circle text-cyan-400 text-3xl"></i>
+                <p class="font-bold text-sm">ভিডিও টাস্ক</p>
+                <p class="text-[9px] text-cyan-400 font-bold">প্রতি এডে ১০ কয়েন</p>
+                <p id="video-limit-txt" class="text-[9px] text-gray-500">0/0</p>
+            </button>
+            <button onclick="switchTab('extra')" class="premium-card p-6 flex flex-col items-center gap-3 active:scale-95 transition bg-fuchsia-500/5 border-fuchsia-500/20">
+                <i class="fas fa-magic text-fuchsia-400 text-3xl"></i><p class="font-bold text-sm">স্ক্র্যাচ কার্ড</p>
+                <p id="scratch-limit-txt" class="text-[9px] text-gray-500">0/0</p>
+            </button>
+        </div>
+
+        <div class="premium-card p-4 flex justify-between items-center bg-blue-600/20 border-blue-400/30">
+            <div class="flex items-center gap-3"><i class="fab fa-telegram text-blue-400 text-2xl"></i><span class="text-xs font-bold">Official Channel</span></div>
+            <button onclick="window.open('https://t.me/hvOfficialtelegramchannel')" class="text-[10px] bg-blue-500 text-white px-5 py-2 rounded-xl font-bold shadow-lg shadow-blue-500/40">JOIN NOW</button>
+        </div>
+    </main>
+
+    <main id="extra-tab" class="tab-content px-6 text-center">
+        <h2 class="text-xl font-gold font-bold mb-6 text-fuchsia-400 uppercase">Cosmic Scratch</h2>
+        <div class="premium-card p-8">
+            <div class="relative w-[220px] h-[110px] mx-auto mb-6 bg-slate-900 rounded-2xl shadow-inner border-2 border-white/5">
+                <div id="scratch-prize" class="flex items-center justify-center h-full text-3xl font-bold text-cyan-400 font-gold">?</div>
+                <canvas id="scratch-canvas" width="220" height="110"></canvas>
+            </div>
+            <div id="claim-section" class="hidden"><button onclick="handleTask('scratch')" class="w-full py-4 btn-gold rounded-2xl text-xs uppercase tracking-widest">Collect Energy</button></div>
+            <button onclick="initScratch()" class="mt-4 text-xs text-fuchsia-500 font-bold uppercase border-b border-fuchsia-500/30">New Card</button>
+        </div>
+    </main>
+
+    <main id="spin-tab" class="tab-content px-6 text-center">
+        <h2 class="text-xl font-gold font-bold mb-6 text-cyan-400 uppercase">Nebula Spin</h2>
+        <p id="spin-limit-txt" class="text-xs text-gray-500 mb-4 font-bold">LIMIT: 0/0</p>
+        <div class="flex justify-center mb-10 relative">
+            <div class="absolute top-0 left-1/2 -translate-x-1/2 -mt-4 z-10 text-white text-2xl"><i class="fas fa-caret-down"></i></div>
+            <canvas id="wheel-v3" width="350" height="350" class="w-72 h-72 rounded-full shadow-[0_0_30px_rgba(0,242,254,0.3)] transition-transform duration-[4s] ease-out"></canvas>
+        </div>
+        <button id="spin-btn" onclick="handleTask('spin')" class="w-full py-5 btn-gold rounded-2xl uppercase tracking-widest shadow-xl">Activate Spin</button>
+    </main>
+
+    <main id="withdraw-tab" class="tab-content px-6">
+        <div class="premium-card p-6 mb-6">
+            <h2 class="text-lg font-bold mb-4 text-cyan-400 text-center uppercase tracking-widest">Redeem Wealth</h2>
+            <p class="text-center text-[10px] text-gray-500 mb-6 uppercase">Minimum: <span id="min-wd-display" class="text-fuchsia-400 font-bold">...</span> MC</p>
+            <div class="space-y-4">
+                <select id="method" class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                    <option value="bKash">bKash (বিকাশ)</option><option value="Nagad">Nagad (নগদ)</option>
+                </select>
+                <input type="number" id="withdraw-amount" placeholder="পরিমাণ" class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                <input type="number" id="bd-phone" oninput="validateWd()" placeholder="১১ ডিজিটের নাম্বার" class="w-full bg-black/40 border border-white/10 p-4 rounded-2xl text-white outline-none focus:border-cyan-500">
+                <button id="withdraw-btn" disabled onclick="executeWithdraw()" class="w-full py-4 btn-gold rounded-2xl font-bold uppercase shadow-lg">Submit Request</button>
+            </div>
+        </div>
+        <div class="premium-card p-5">
+            <h3 class="text-xs font-bold text-gray-400 mb-4 uppercase tracking-widest">Transaction History</h3>
+            <div id="history-list" class="space-y-3"></div>
+        </div>
+    </main>
+
+    <main id="profile-tab" class="tab-content px-6 text-center">
+        <div class="premium-card p-10 space-y-8 bg-gradient-to-b from-white/10 to-transparent">
+            <div class="w-24 h-24 bg-gradient-to-br from-cyan-500 to-fuchsia-600 rounded-full mx-auto p-1 shadow-2xl shadow-fuchsia-500/20">
+                <div class="w-full h-full bg-slate-900 rounded-full flex items-center justify-center border-2 border-white/10"><i class="fas fa-user-astronaut text-4xl text-cyan-400"></i></div>
+            </div>
+            <div><h3 id="prof-name" class="text-2xl font-bold uppercase">User</h3><p class="text-xs text-cyan-500 font-gold">ACCESS ID: <span id="prof-id">0000</span></p></div>
+            <div class="bg-black/40 p-6 rounded-3xl border border-dashed border-fuchsia-500/40">
+                <p class="text-[11px] text-fuchsia-400 font-bold mb-4 uppercase tracking-wider">Referral Reward: 50 MC</p>
+                <p id="ref-url-text" class="text-[9px] text-gray-400 break-all mb-4">Loading...</p>
+                <button id="copy-btn" onclick="copyRefLink()" class="w-full py-4 bg-white/5 border border-white/10 rounded-2xl text-xs font-bold uppercase transition hover:bg-white/10">Copy Unique Link</button>
+            </div>
+        </div>
+    </main>
+
+    <nav class="fixed bottom-6 left-6 right-6 z-50">
+        <div class="premium-card flex justify-around items-center py-5 bg-slate-900/90 border-t border-white/10 shadow-2xl">
+            <button onclick="switchTab('home')" class="nav-item active-nav"><i class="fas fa-home-lg-alt text-xl"></i></button>
+            <button onclick="switchTab('spin')" class="nav-item"><i class="fas fa-dharmachakra text-xl"></i></button>
+            <button onclick="switchTab('withdraw')" class="nav-item"><i class="fas fa-wallet text-xl"></i></button>
+            <button onclick="switchTab('profile')" class="nav-item"><i class="fas fa-user-circle text-xl"></i></button>
+        </div>
+    </nav>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+        import { getDatabase, ref, set, update, onValue, push, remove } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyB4XKALFxt4dTkghpDlcUy1MfjFIttmY3E",
+            authDomain: "earning-taka-pro.firebaseapp.com",
+            databaseURL: "https://earning-taka-pro-default-rtdb.firebaseio.com",
+            projectId: "earning-taka-pro"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getDatabase(app);
+        const tg = window.Telegram.WebApp;
+        const uId = String(tg.initDataUnsafe.user?.id || "88012345");
+        const uName = tg.initDataUnsafe.user?.first_name || "Guest";
+        const refLink = `https://t.me/EarningTakaProBot?start=${uId}`;
+
+        let state = { coins: 0, vCount: 0, sCount: 0, spCount: 0 };
+        let settings = { notice: "স্বাগতম!", minWithdraw: 5000, vLimit: 10, sLimit: 10, spLimit: 10 };
+        
+        // সর্বোচ্চ ৭০ কয়েন পর্যন্ত লিমিট করা হয়েছে
+        const opts = [10, 70, 0, 20, 50, 5, 0, 30];
+        const colors = ["#ff00cc", "#3333ff", "#00f2fe", "#7a00ff", "#ff00cc", "#3333ff", "#00f2fe", "#7a00ff"];
+
+        const userRef = ref(db, 'users/' + uId);
+        
+        onValue(ref(db, 'settings'), (snap) => {
+            if(snap.exists()) { settings = {...settings, ...snap.val()}; updateUI(); }
+        });
+
+        onValue(userRef, (snap) => {
+            if (snap.exists()) state = {...state, ...snap.val()};
+            else set(userRef, { id: uId, name: uName, coins: 0, vCount: 0, sCount: 0, spCount: 0, adViews: 0 });
+            document.getElementById('balance-val').innerText = state.coins || 0;
+            document.getElementById('prof-name').innerText = uName;
+            document.getElementById('prof-id').innerText = uId;
+            document.getElementById('ref-url-text').innerText = refLink;
+            updateUI();
+        });
+
+        onValue(ref(db, 'withdrawals'), (snap) => {
+            const list = document.getElementById('history-list');
+            list.innerHTML = "";
+            if(snap.exists()) {
+                const data = snap.val();
+                for(let id in data) {
+                    if(String(data[id].userId) === uId) {
+                        let statusColor = data[id].status.includes("Paid") ? "text-green-400" : (data[id].status.includes("Reject") ? "text-red-400" : "text-yellow-400");
+                        list.innerHTML += `
+                            <div class="bg-white/5 p-4 rounded-2xl flex justify-between items-center text-[11px] border border-white/5">
+                                <div><b class="text-cyan-400">${data[id].method}</b><br><span class="text-gray-500">${data[id].date}</span></div>
+                                <div class="flex items-center gap-3">
+                                    <div class="text-right"><b>${data[id].amount} MC</b><br><span class="${statusColor} font-bold uppercase">${data[id].status}</span></div>
+                                    <button onclick="deleteHistory('${id}')" class="text-red-400/30 p-2"><i class="fas fa-trash-alt"></i></button>
+                                </div>
+                            </div>`;
+                    }
+                }
+            }
+        });
+
+        window.deleteHistory = (id) => { if(confirm("মুছে ফেলতে চান?")) remove(ref(db, 'withdrawals/' + id)); };
+
+        function updateUI() {
+            document.getElementById('video-limit-txt').innerText = `${state.vCount || 0}/${settings.vLimit}`;
+            document.getElementById('scratch-limit-txt').innerText = `${state.sCount || 0}/${settings.sLimit}`;
+            document.getElementById('spin-limit-txt').innerText = `LIMIT: ${state.spCount || 0}/${settings.spLimit}`;
+            document.getElementById('admin-notice').innerText = settings.notice;
+            document.getElementById('min-wd-display').innerText = settings.minWithdraw;
+        }
+
+        // Spin Wheel Drawing Logic
+        const wheel = document.getElementById('wheel-v3');
+        const ctx = wheel.getContext('2d');
+        function drawWheel() {
+            const centerX = wheel.width / 2;
+            const centerY = wheel.height / 2;
+            const radius = wheel.width / 2 - 10;
+            const sliceAngle = (2 * Math.PI) / opts.length;
+
+            opts.forEach((opt, i) => {
+                const angle = i * sliceAngle;
+                ctx.beginPath();
+                ctx.fillStyle = colors[i];
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, angle, angle + sliceAngle);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(angle + sliceAngle / 2);
+                ctx.textAlign = "right";
+                ctx.fillStyle = "white";
+                ctx.font = "bold 20px Orbitron";
+                ctx.fillText(opt, radius - 20, 10);
+                ctx.restore();
+            });
+        }
+        drawWheel();
+
+        window.handleTask = (type) => {
+            let count, limit;
+            if(type === 'video') { count = state.vCount || 0; limit = settings.vLimit; }
+            else if(type === 'scratch') { count = state.sCount || 0; limit = settings.sLimit; }
+            else if(type === 'spin') { count = state.spCount || 0; limit = settings.spLimit; }
+
+            if(count >= limit) return tg.showAlert("আজকের লিমিট শেষ!");
+
+            if(type === 'spin') {
+                const spinBtn = document.getElementById('spin-btn');
+                spinBtn.disabled = true;
+                const randIndex = Math.floor(Math.random() * opts.length);
+                const degrees = 3600 + (360 - (randIndex * 45)); // 45 deg per slice
+                wheel.style.transform = `rotate(${degrees}deg)`;
+                
+                setTimeout(() => {
+                    triggerAdAndFinalize('spin', opts[randIndex]);
+                    spinBtn.disabled = false;
+                }, 4100);
+            } else if(type === 'scratch') {
+                const win = parseInt(document.getElementById('scratch-prize').innerText);
+                triggerAdAndFinalize('scratch', win);
+                initScratch();
+            } else {
+                triggerAdAndFinalize('video', 10);
+            }
+        };
+
+        window.triggerAdAndFinalize = (type, reward) => {
+            if (typeof show_10516317 === 'function') {
+                show_10516317().then(() => {
+                    const updates = { coins: (state.coins || 0) + reward };
+                    if(type === 'video') { updates.vCount = (state.vCount || 0) + 1; updates.adViews = (state.adViews || 0) + 1; }
+                    if(type === 'scratch') { updates.sCount = (state.sCount || 0) + 1; }
+                    if(type === 'spin') { updates.spCount = (state.spCount || 0) + 1; }
+                    update(userRef, updates);
+                    if(reward > 0) tg.showAlert(reward + " MC Credited!");
+                }).catch(() => tg.showAlert("Ad failed!"));
+            } else tg.showAlert("SDK Error!");
+        };
+
+        window.copyRefLink = () => {
+            navigator.clipboard.writeText(refLink).then(() => tg.showAlert("Copied!"));
+        };
+
+        window.validateWd = () => {
+            const phone = document.getElementById('bd-phone').value;
+            document.getElementById('withdraw-btn').disabled = !(/^01[3-9]\d{8}$/.test(phone));
+        };
+
+        window.executeWithdraw = () => {
+            const amount = parseInt(document.getElementById('withdraw-amount').value);
+            if(amount < settings.minWithdraw || state.coins < amount) return tg.showAlert("ভুল পরিমাণ বা পর্যাপ্ত কয়েন নেই!");
+            push(ref(db, 'withdrawals'), { userId: uId, userName: uName, amount, phone: document.getElementById('bd-phone').value, method: document.getElementById('method').value, status: "Pending", date: new Date().toLocaleString('bn-BD') });
+            update(userRef, { coins: state.coins - amount });
+            tg.showAlert("রিকোয়েস্ট সফল!");
+        };
+
+        window.switchTab = (t) => {
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('tab-active'));
+            document.getElementById(t + '-tab').classList.add('tab-active');
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active-nav'));
+        };
+
+        window.claimDailyBonus = () => {
+            const now = Date.now(); if(now - (state.lastDaily || 0) < 86400000) return tg.showAlert("২৪ ঘণ্টা পর!");
+            update(userRef, { coins: (state.coins || 0) + 50, lastDaily: now });
+        };
+
+        // Scratch Canvas
+        const sCanvas = document.getElementById('scratch-canvas');
+        const sCtx = sCanvas.getContext('2d');
+        window.initScratch = () => {
+            document.getElementById('claim-section').classList.add('hidden');
+            sCtx.globalCompositeOperation = 'source-over';
+            sCtx.fillStyle = '#444';
+            sCtx.fillRect(0, 0, 220, 110);
+            sCtx.globalCompositeOperation = 'destination-out';
+            document.getElementById('scratch-prize').innerText = (Math.floor(Math.random()*15)+5) + " MC";
+        };
+
+        let isDrawing = false;
+        const scratchAction = (e) => {
+            if(!isDrawing) return;
+            const r = sCanvas.getBoundingClientRect();
+            const x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+            const y = (e.touches ? e.touches[0].clientY : e.clientY) - r.top;
+            sCtx.beginPath(); sCtx.arc(x, y, 15, 0, Math.PI*2); sCtx.fill();
+        };
+
+        sCanvas.addEventListener('mousedown', () => isDrawing = true);
+        sCanvas.addEventListener('mouseup', () => { isDrawing = false; document.getElementById('claim-section').classList.remove('hidden'); });
+        sCanvas.addEventListener('mousemove', scratchAction);
+        sCanvas.addEventListener('touchstart', () => isDrawing = true);
+        sCanvas.addEventListener('touchend', () => { isDrawing = false; document.getElementById('claim-section').classList.remove('hidden'); });
+        sCanvas.addEventListener('touchmove', scratchAction);
+
+        initScratch();
+    </script>
+</body>
+</html
